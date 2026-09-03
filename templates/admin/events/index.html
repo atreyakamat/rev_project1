@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row my-4">
+  <!-- Admin Sidebar -->
+  {% include "admin/_sidebar.html" %}
+
+  <!-- Events Management Content -->
+  <div class="col-md-9">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold mb-1" style="color: var(--burgundy);">Event Management</h2>
+        <p class="text-muted mb-0">Create, update, and manage all events</p>
+      </div>
+      <a href="/admin/events/create" class="btn btn-primary">+ Create Event</a>
+    </div>
+
+    <div class="card shadow-sm border-0 p-4">
+      {% if events and events|length > 0 %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>ID</th>
+                <th>Event</th>
+                <th>Category</th>
+                <th>Venue</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Price</th>
+                <th>Booking Open</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for e in events %}
+                <tr>
+                  <td>#{{ e.id }}</td>
+                  <td><strong>{{ e.title }}</strong></td>
+                  <td><span class="badge-smu">{{ e.category_name or 'Category' }}</span></td>
+                  <td class="text-muted small">{{ e.venue_name or 'Venue' }}</td>
+                  <td class="text-muted small">{{ e.event_date }}</td>
+                  <td>
+                    {% if e.status == 'published' %}
+                      <span class="badge bg-success">Published</span>
+                    {% else %}
+                      <span class="badge bg-secondary">Unpublished</span>
+                    {% endif %}
+                  </td>
+                  <td class="fw-bold" style="color: var(--primary);">₹{{ "%.2f"|format(e.base_price or 0.0) }}</td>
+                  <td>
+                    {% if e.booking_open %}
+                      <span class="badge bg-success">Yes</span>
+                    {% else %}
+                      <span class="badge bg-secondary">No</span>
+                    {% endif %}
+                  <td>
+                    <div class="d-flex gap-1 flex-wrap">
+                      <a href="/admin/events/{{ e.id }}/operations" class="btn btn-sm btn-info text-white fw-semibold" title="Event Operations Dashboard">
+                        <i class="bi bi-speedometer2 me-1"></i>Operations
+                      </a>
+                      <a href="/admin/addons?event_id={{ e.id }}" class="btn btn-sm btn-outline-success" title="Manage event add-ons">
+                        <i class="bi bi-box-seam me-1"></i>Add-ons
+                      </a>
+                      <a href="/admin/events/{{ e.id }}/edit" class="btn btn-sm btn-outline-primary" title="Edit event">Edit</a>
+                      <a href="/admin/events/{{ e.id }}/reschedule" class="btn btn-sm btn-outline-warning text-dark fw-semibold" title="Reschedule event date/time">Reschedule</a>
+                      {% if e.status == 'published' %}
+                        <a href="/events/{{ e.id }}" class="btn btn-sm btn-outline-secondary" target="_blank" title="View public event page">View</a>
+                      {% endif %}
+                      <form method="POST" action="/admin/events/{{ e.id }}/delete" onsubmit="return confirm('Are you sure you want to delete event &quot;{{ e.title }}&quot;?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete event">Delete</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="text-center py-5 text-muted">
+          <h5>No events found</h5>
+          <p class="small text-secondary mb-3">Get started by creating your first event.</p>
+          <a href="/admin/events/create" class="btn btn-primary">+ Create Event</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
