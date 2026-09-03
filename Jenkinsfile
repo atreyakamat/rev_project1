@@ -19,7 +19,7 @@ pipeline {
                         python3 get-pip.py --break-system-packages
                     fi
                     python3 -m pip install --break-system-packages -r requirements.txt
-                    python3 -m pip install --break-system-packages pytest
+                    python3 -m pip install --break-system-packages pytest pytest-cov
                 '''
             }
         }
@@ -37,15 +37,20 @@ pipeline {
                     try {
                         withSonarQubeEnv('SonarQube_Community') {
                             sh '''
-                                export PATH=$PATH:$HOME/.local/bin
-                                if command -v sonar-scanner &> /dev/null; then
-                                    sonar-scanner -Dsonar.host.url=http://localhost:8091
-                                else
-                                    echo "sonar-scanner CLI not in PATH. Downloading static CLI..."
-                                    curl -fsSLO https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-5.0.1.3006-linux.zip
-                                    unzip -o sonar-scanner-cli-5.0.1.3006-linux.zip
-                                    ./sonar-scanner-5.0.1.3006-linux/bin/sonar-scanner -Dsonar.host.url=http://localhost:8091
+                                export PATH=$PATH:$HOME/.local/bin:$HOME/.local/sonar-scanner/bin
+                                if ! command -v sonar-scanner &> /dev/null; then
+                                    if [ -d "$HOME/.local/sonar-scanner/bin" ]; then
+                                        echo "Using cached sonar-scanner at $HOME/.local/sonar-scanner/bin"
+                                    else
+                                        echo "Downloading sonar-scanner CLI (one-time setup)..."
+                                        mkdir -p $HOME/.local
+                                        curl -fsSLO https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-5.0.1.3006-linux.zip
+                                        unzip -q sonar-scanner-cli-5.0.1.3006-linux.zip
+                                        mv sonar-scanner-5.0.1.3006-linux $HOME/.local/sonar-scanner
+                                        rm -f sonar-scanner-cli-5.0.1.3006-linux.zip
+                                    fi
                                 fi
+                                sonar-scanner -Dsonar.host.url=http://localhost:8091
                             '''
                         }
                         timeout(time: 5, unit: 'MINUTES') {
