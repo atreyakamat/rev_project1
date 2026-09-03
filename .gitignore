@@ -15,3 +15,9 @@ generated_tickets/
 
 # Local Netlify folder
 .netlify
+
+# SonarQube & Coverage
+.sonar/
+.scannerwork/
+coverage.xml
+sonar-scanner-*

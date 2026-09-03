@@ -27,8 +27,34 @@ pipeline {
             steps {
                 sh '''
                     export PATH=$PATH:$HOME/.local/bin
-                    python3 -m pytest || pytest
+                    python3 -m pytest --cov=. --cov-report=xml || python3 -m pytest || pytest
                 '''
+            }
+        }
+        stage('Quality Gate') {
+            steps {
+                script {
+                    try {
+                        withSonarQubeEnv('SonarQube_Community') {
+                            sh '''
+                                export PATH=$PATH:$HOME/.local/bin
+                                if command -v sonar-scanner &> /dev/null; then
+                                    sonar-scanner -Dsonar.host.url=http://localhost:8091
+                                else
+                                    echo "sonar-scanner CLI not in PATH. Downloading static CLI..."
+                                    curl -fsSLO https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-5.0.1.3006-linux.zip
+                                    unzip -o sonar-scanner-cli-5.0.1.3006-linux.zip
+                                    ./sonar-scanner-5.0.1.3006-linux/bin/sonar-scanner -Dsonar.host.url=http://localhost:8091
+                                fi
+                            '''
+                        }
+                        timeout(time: 5, unit: 'MINUTES') {
+                            waitForQualityGate abortPipeline: false
+                        }
+                    } catch (Exception e) {
+                        echo "WARNING: Quality Gate / SonarQube stage skipped or failed: ${e.getMessage()}"
+                    }
+                }
             }
         }
         stage('Build Docker Image') {
@@ -75,6 +101,29 @@ pipeline {
                     } catch (Exception e) {
                         echo "WARNING: Could not find credentials entry with ID 'dockerhub-credentials'. Skipping Docker Push."
                     }
+                }
+            }
+        }
+    }
+    post {
+        always {
+            script {
+                try {
+                    emailext (
+                        subject: "Jenkins Build ${currentBuild.currentResult}: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                        body: """
+                            <h3>Jenkins Pipeline Execution Status: ${currentBuild.currentResult}</h3>
+                            <p><b>Job:</b> ${env.JOB_NAME}</p>
+                            <p><b>Build Number:</b> #${env.BUILD_NUMBER}</p>
+                            <p><b>Console URL:</b> <a href="${env.BUILD_URL}">${env.BUILD_URL}</a></p>
+                        """,
+                        to: 'atreyakamat@gmail.com',
+                        from: 'atkamat1204@gmail.com',
+                        replyTo: 'atkamat1204@gmail.com',
+                        mimeType: 'text/html'
+                    )
+                } catch (Exception e) {
+                    echo "WARNING: Could not send email notification. Ensure SMTP and Extended Email plugin are configured in Jenkins. Details: ${e.getMessage()}"
                 }
             }
         }
