@@ -10,6 +10,8 @@ from Config.config import Config, DevelopmentConfig, ProductionConfig
 
 from flask_caching import Cache
 
+from prometheus_flask_exporter import PrometheusMetrics
+
 # Configure standard structured production logging
 logging.basicConfig(
     level=logging.INFO,
@@ -83,6 +85,9 @@ def create_app(config_class=None):
     app.config.setdefault("CACHE_TYPE", "SimpleCache")
     app.config.setdefault("CACHE_DEFAULT_TIMEOUT", 60)
     cache.init_app(app)
+
+    # Initialize Prometheus Metrics Exporter (exposes /metrics)
+    metrics = PrometheusMetrics(app)
 
     # Auto-initialize database schema & seed demo data if database is fresh
     with app.app_context():
