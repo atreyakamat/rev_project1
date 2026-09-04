@@ -44,13 +44,13 @@ pipeline {
                                     else
                                         echo "Downloading sonar-scanner CLI (one-time setup)..."
                                         mkdir -p $HOME/.local
-                                        curl -fsSLO https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-5.0.1.3006-linux.zip
-                                        unzip -q sonar-scanner-cli-5.0.1.3006-linux.zip
-                                        mv sonar-scanner-5.0.1.3006-linux $HOME/.local/sonar-scanner
-                                        rm -f sonar-scanner-cli-5.0.1.3006-linux.zip
+                                        curl -fsSLO https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-6.2.1.4610-linux-x64.zip
+                                        unzip -q sonar-scanner-cli-6.2.1.4610-linux-x64.zip
+                                        mv sonar-scanner-6.2.1.4610-linux-x64 $HOME/.local/sonar-scanner
+                                        rm -f sonar-scanner-cli-6.2.1.4610-linux-x64.zip
                                     fi
                                 fi
-                                sonar-scanner -Dsonar.host.url=http://localhost:8091
+                                sonar-scanner -Dsonar.host.url=http://localhost:8091 -Dsonar.token=squ_bd4340dc63dec5e7421d3e2a7772bcb34f00d383
                             '''
                         }
                         timeout(time: 5, unit: 'MINUTES') {
