@@ -87,7 +87,12 @@ def create_app(config_class=None):
     cache.init_app(app)
 
     # Initialize Prometheus Metrics Exporter (exposes /metrics)
-    metrics = PrometheusMetrics(app)
+    if not app.config.get("TESTING"):
+        try:
+            metrics = PrometheusMetrics(app)
+            metrics.info("app_info", "SeatMeUp Application Info", version="1.0.0")
+        except Exception as e:
+            logger.warning(f"Prometheus metrics initialization notice: {e}")
 
     # Auto-initialize database schema & seed demo data if database is fresh
     with app.app_context():
