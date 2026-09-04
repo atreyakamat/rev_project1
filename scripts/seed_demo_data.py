@@ -31,9 +31,11 @@ from models.user import User
 
 import shutil
 
-def seed_data():
-    app = create_app()
+def seed_data(app=None):
+    if app is None:
+        app = create_app()
     with app.app_context():
+        import models
         db.create_all()
         print("=" * 65)
         print("SEATMEUP — SEEDING DEMO DATA")

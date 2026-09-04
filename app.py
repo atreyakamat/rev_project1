@@ -95,15 +95,17 @@ def create_app(config_class=None):
             logger.warning(f"Prometheus metrics initialization notice: {e}")
 
     # Auto-initialize database schema & seed demo data if database is fresh
-    with app.app_context():
-        try:
-            db.create_all()
-            from models.user import User
-            if not User.query.first():
-                from scripts.seed_demo_data import seed_data
-                seed_data()
-        except Exception as e:
-            logger.warning(f"Database auto-init notice: {e}")
+    if not app.config.get("TESTING"):
+        with app.app_context():
+            try:
+                import models
+                db.create_all()
+                from models.user import User
+                if not User.query.first():
+                    from scripts.seed_demo_data import seed_data
+                    seed_data(app=app)
+            except Exception as e:
+                logger.warning(f"Database auto-init notice: {e}")
 
 
     # Apply ProxyFix for reverse proxies (Cloudflare Tunnel / Gunicorn) if enabled
